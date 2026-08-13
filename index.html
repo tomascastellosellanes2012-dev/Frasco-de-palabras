@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>El frasco de palabras</title>
+
+<style>
+  :root {
+    --texto: #1F2937;
+    --gris: #64748B;
+    --linea-frasco: #94A3B8;
+    --relleno-frasco: rgba(148,163,184,0.07);
+    --exito: #16A34A;
+    --error: #DC2626;
+    --azul: #2563EB;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 32px 16px;
+    background: #FFFFFF;
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--texto);
+  }
+
+  .escena {
+    width: 100%;
+    max-width: 360px;
+    text-align: center;
+  }
+
+  h1 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin: 0 0 4px;
+  }
+
+  .subtitulo {
+    font-size: 0.82rem;
+    color: var(--gris);
+    margin: 0 0 20px;
+    line-height: 1.4;
+  }
+
+  /* =========================
+     ENTRADA
+     ========================= */
+
+  form.entrada {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  input[type="text"] {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+
+    background: #FFFFFF !important;
+    color: #1F2937 !important;
+    -webkit-text-fill-color: #1F2937 !important;
+
+    border: 2px solid #CBD5E1;
+    border-radius: 999px;
+
+    padding: 10px 16px;
+
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+
+    outline: none;
+    caret-color: #2563EB;
+
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  input[type="text"]::placeholder {
+    color: #94A3B8 !important;
+    -webkit-text-fill-color: #94A3B8 !important;
+    opacity: 1;
+  }
+
+  input[type="text"]:focus {
+    border-color: var(--azul);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+  }
+
+  form.entrada.temblar {
+    animation: temblar 0.4s ease;
+  }
+
+  /* =========================
+     BOTÓN SOLTAR
+     ========================= */
+
+  button.soltar {
+    flex-shrink: 0;
+    height: 42px;
+
+    padding: 0 18px;
+
+    font-size: 0.85rem;
+    font-weight: 600;
+
+    background: var(--azul);
+    color: #FFFFFF;
+
+    border: none;
+    border-radius: 999px;
+
+    cursor: pointer;
+
+    transition:
+      transform 0.15s ease,
+      background 0.15s ease;
+  }
+
+  button.soltar:hover {
+    background: #1D4ED8;
+  }
+
+  button.soltar:active {
+    transform: scale(0.94);
+  }
+
+  /* =========================
+     MENSAJES
+     ========================= */
+
+  .mensaje {
+    min-height: 18px;
+
+    font-size: 0.82rem;
+
+    margin: 6px 0 18px;
+
+    color: var(--error);
+  }
+
+  .mensaje.exito {
+    color: var(--exito);
+  }
+
+  /* =========================
+     FRASCO
+     ========================= */
+
+  .jar-lid {
+    width: 120px;
+    height: 18px;
+
+    margin: 0 auto;
+
+    background: var(--linea-frasco);
+
+    border-radius: 5px 5px 0 0;
+  }
+
+  .jar-neck {
+    width: 100px;
+    height: 12px;
+
+    margin: 0 auto;
+
+    border-left: 3px solid var(--linea-frasco);
+    border-right: 3px solid var(--linea-frasco);
+
+    background: var(--relleno-frasco);
+  }
+
+  .jar-body {
+    width: 240px;
+    height: 260px;
+
+    margin: 0 auto;
+
+    position: relative;
+
+    border: 3px solid var(--linea-frasco);
+    border-top: none;
+
+    border-radius: 8px 8px 44px 44px;
+
+    background: var(--relleno-frasco);
+
+    overflow: hidden;
+  }
+
+  .jar-interior {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* =========================
+     PALABRAS DEL FRASCO
+     ========================= */
+
+  .tag {
+    position: absolute;
+
+    color: #FFFFFF !important;
+
+    font-family: Arial, Helvetica, sans-serif;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    padding: 5px 12px;
+
+    border-radius: 999px;
+
+    box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+
+    white-space: nowrap;
+
+    will-change: transform;
+
+    user-select: none;
+  }
+
+  /* =========================
+     RECHAZO
+     ========================= */
+
+  .rechazo-flotante {
+    position: fixed;
+
+    left: 50%;
+    top: 18%;
+
+    transform: translateX(-50%);
+
+    background: var(--error);
+    color: #FFFFFF;
+
+    font-weight: 600;
+    font-size: 0.85rem;
+
+    padding: 8px 14px;
+
+    border-radius: 999px;
+
+    pointer-events: none;
+
+    animation: desvanecer 1s ease forwards;
+
+    z-index: 1000;
+  }
+
+  /* =========================
+     PIE
+     ========================= */
+
+  .pie {
+    margin-top: 16px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    font-size: 0.78rem;
+
+    color: var(--gris);
+  }
+
+  .vaciar {
+    background: #FFFFFF;
+
+    border: 1px solid #CBD5E1;
+
+    color: var(--gris);
+
+    font-size: 0.75rem;
+
+    padding: 5px 12px;
+
+    border-radius: 999px;
+
+    cursor: pointer;
+  }
+
+  .vaciar:hover {
+    background: #F1F5F9;
+  }
+
+  /* =========================
+     LISTA DE PALABRAS
+     ========================= */
+
+  .lista-container {
+    margin-top: 24px;
+
+    text-align: left;
+
+    border-top: 1px solid #E2E8F0;
+
+    padding-top: 16px;
+  }
+
+  .lista-titulo {
+    margin: 0 0 10px;
+
+    text-align: center;
+
+    font-size: 1rem;
+    font-weight: 700;
+
+    color: var(--texto);
+  }
+
+  .lista-palabras {
+    display: flex;
+    flex-direction: column;
+
+    gap: 6px;
+  }
+
+  .palabra-contador {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 8px 12px;
+
+    background: #F8FAFC;
+
+    border: 1px solid #E2E8F0;
+
+    border-radius: 10px;
+
+    font-size: 0.82rem;
+
+    transition:
+      transform 0.2s ease,
+      background 0.2s ease;
+  }
+
+  .palabra-contador.actualizada {
+    transform: scale(1.03);
+    background: #EFF6FF;
+  }
+
+  .nombre-palabra {
+    font-weight: 600;
+  }
+
+  .cantidad-palabra {
+    min-width: 28px;
+
+    padding: 3px 8px;
+
+    text-align: center;
+
+    background: #E2E8F0;
+
+    color: #475569;
+
+    border-radius: 999px;
+
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  /* =========================
+     PISTA
+     ========================= */
+
+  .pista {
+    margin-top: 14px;
+
+    font-size: 0.72rem;
+
+    color: var(--gris);
+
+    line-height: 1.5;
+  }
+
+  /* =========================
+     ANIMACIONES
+     ========================= */
+
+  @keyframes temblar {
+    0%, 100% {
+      transform: translateX(0);
+    }
+
+    20% {
+      transform: translateX(-6px);
+    }
+
+    40% {
+      transform: translateX(6px);
+    }
+
+    60% {
+      transform: translateX(-4px);
+    }
+
+    80% {
+      transform: translateX(4px);
+    }
+  }
+
+  @keyframes desvanecer {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, 6px) scale(0.9);
+    }
+
+    15% {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+
+    75% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0;
+      transform: translate(-50%, -10px) scale(0.9);
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<div class="escena">
+
+  <h1>El frasco de palabras</h1>
+
+  <p class="subtitulo">
+    Escribe una palabra válida, en minúsculas y sin tildes,
+    para que caiga al frasco.
+  </p>
+
+
+  <!-- =========================
+       ENTRADA
+       ========================= -->
+
+  <form class="entrada" id="form">
+
+    <input
+      type="text"
+      id="palabra"
+      placeholder="escribe una palabra…"
+      autocomplete="off"
+      autocorrect="off"
+      autocapitalize="off"
+      spellcheck="false"
+    >
+
+    <button type="submit" class="soltar">
+      Soltar
+    </button>
+
+  </form>
+
+
+  <div
+    class="mensaje"
+    id="mensaje"
+    aria-live="polite"
+  ></div>
+
+
+  <!-- =========================
+       FRASCO
+       ========================= -->
+
+  <div class="jar-lid"></div>
+
+  <div class="jar-neck"></div>
+
+  <div class="jar-body">
+
+    <div
+      class="jar-interior"
+      id="interior"
+    ></div>
+
+  </div>
+
+
+  <!-- =========================
+       CONTADOR GENERAL
+       ========================= -->
+
+  <div class="pie">
+
+    <span id="contador">
+      0 palabras guardadas
+    </span>
+
+    <button
+      class="vaciar"
+      id="vaciar"
+      type="button"
+    >
+      Vaciar frasco
+    </button>
+
+  </div>
+
+
+  <!-- =========================
+       LISTA DE CONTADORES
+       ========================= -->
+
+  <div class="lista-container">
+
+    <h2 class="lista-titulo">
+      Palabras colocadas
+    </h2>
+
+    <div
+      class="lista-palabras"
+      id="listaPalabras"
+    ></div>
+
+  </div>
+
+
+  <p class="pista">
+    Palabras válidas:
+    tryhard, espoiler, selfi, stalkear, ghostear,
+    goat, fomo, random, aesthetic
+  </p>
+
+</div>
+
+
+<script>
+
+  /* =========================
+     PALABRAS VÁLIDAS
+     ========================= */
+
+  const PALABRAS_VALIDAS = [
+    "tryhard",
+    "espoiler",
+    "selfi",
+    "stalkear",
+    "ghostear",
+    "goat",
+    "fomo",
+    "random",
+    "aesthetic"
+  ];
+
+
+  /* =========================
+     COLORES
+     ========================= */
+
+  const COLORES = [
+    "#F97316",
+    "#8B5CF6",
+    "#0EA5E9",
+    "#EC4899",
+    "#22C55E",
+    "#F59E0B",
+    "#EF4444",
+    "#14B8A6",
+    "#6366F1"
+  ];
+
+
+  /* =========================
+     ELEMENTOS
+     ========================= */
+
+  const form =
+    document.getElementById("form");
+
+  const input =
+    document.getElementById("palabra");
+
+  const mensaje =
+    document.getElementById("mensaje");
+
+  const interior =
+    document.getElementById("interior");
+
+  const contador =
+    document.getElementById("contador");
+
+  const btnVaciar =
+    document.getElementById("vaciar");
+
+  const listaPalabras =
+    document.getElementById("listaPalabras");
+
+
+  /* =========================
+     VARIABLES
+     ========================= */
+
+  let fila = 0;
+
+  let x = 12;
+
+  let total = 0;
+
+  let colorIndex = 0;
+
+
+  const MARGEN = 12;
+
+  const ALTURA_FILA = 32;
+
+  const LIMITE_ALTURA = 220;
+
+
+  /* =========================
+     CONTADORES
+     ========================= */
+
+  /*
+    Creamos un contador para cada palabra.
+  */
+
+  const cantidades = {};
+
+
+  PALABRAS_VALIDAS.forEach(
+    function(palabra) {
+
+      cantidades[palabra] = 0;
+
+    }
+  );
+
+
+  /* =========================
+     CREAR LISTA
+     ========================= */
+
+  function crearLista() {
+
+    listaPalabras.innerHTML = "";
+
+
+    PALABRAS_VALIDAS.forEach(
+      function(palabra) {
+
+        const fila =
+          document.createElement("div");
+
+        fila.className =
+          "palabra-contador";
+
+        fila.dataset.palabra =
+          palabra;
+
+
+        const nombre =
+          document.createElement("span");
+
+        nombre.className =
+          "nombre-palabra";
+
+        nombre.textContent =
+          palabra;
+
+
+        const cantidad =
+          document.createElement("span");
+
+        cantidad.className =
+          "cantidad-palabra";
+
+        cantidad.textContent =
+          cantidades[palabra];
+
+
+        fila.appendChild(nombre);
+
+        fila.appendChild(cantidad);
+
+        listaPalabras.appendChild(fila);
+
+      }
+    );
+
+  }
+
+
+  /* =========================
+     ACTUALIZAR UN CONTADOR
+     ========================= */
+
+  function actualizarContadorPalabra(
+    palabra
+  ) {
+
+    const fila =
+      document.querySelector(
+        '[data-palabra="' +
+        palabra +
+        '"]'
+      );
+
+
+    if (!fila) return;
+
+
+    const cantidad =
+      fila.querySelector(
+        ".cantidad-palabra"
+      );
+
+
+    cantidad.textContent =
+      cantidades[palabra];
+
+
+    /*
+      Pequeña animación para mostrar
+      que el número cambió.
+    */
+
+    fila.classList.remove(
+      "actualizada"
+    );
+
+    void fila.offsetWidth;
+
+    fila.classList.add(
+      "actualizada"
+    );
+
+
+    setTimeout(
+      function() {
+
+        fila.classList.remove(
+          "actualizada"
+        );
+
+      },
+      250
+    );
+
+  }
+
+
+  /* =========================
+     CONTADOR GENERAL
+     ========================= */
+
+  function actualizarContador() {
+
+    contador.textContent =
+      total +
+      (
+        total === 1
+          ? " palabra guardada"
+          : " palabras guardadas"
+      );
+
+  }
+
+
+  /* =========================
+     CALCULAR ANCHO
+     ========================= */
+
+  function estimarAncho(palabra) {
+
+    return Math.max(
+      50,
+      palabra.length * 8.5 + 30
+    );
+
+  }
+
+
+  /* =========================
+     ANIMACIÓN DE CAÍDA
+     ========================= */
+
+  function easeOutBounce(t) {
+
+    const n1 = 7.5625;
+
+    const d1 = 2.75;
+
+
+    if (t < 1 / d1) {
+
+      return n1 * t * t;
+
+    }
+
+    else if (t < 2 / d1) {
+
+      t -= 1.5 / d1;
+
+      return n1 * t * t + 0.75;
+
+    }
+
+    else if (t < 2.5 / d1) {
+
+      t -= 2.25 / d1;
+
+      return n1 * t * t + 0.9375;
+
+    }
+
+
+    t -= 2.625 / d1;
+
+    return n1 * t * t + 0.984375;
+
+  }
+
+
+  function animarCaida(
+    tag,
+    rotacionFinal
+  ) {
+
+    const duracion = 900;
+
+    const desdeY = -300;
+
+    const inicio =
+      performance.now();
+
+
+    function paso(ahora) {
+
+      const t =
+        Math.min(
+          1,
+          (ahora - inicio) /
+          duracion
+        );
+
+
+      const progreso =
+        easeOutBounce(t);
+
+
+      const y =
+        desdeY *
+        (1 - progreso);
+
+
+      tag.style.transform =
+        "translateY(" +
+        y.toFixed(1) +
+        "px) rotate(" +
+        rotacionFinal +
+        "deg)";
+
+
+      if (t < 1) {
+
+        requestAnimationFrame(
+          paso
+        );
+
+      }
+
+    }
+
+
+    requestAnimationFrame(
+      paso
+    );
+
+  }
+
+
+  /* =========================
+     VALIDAR PALABRA
+     ========================= */
+
+  function validar(palabra) {
+
+    if (/[A-Z]/.test(palabra)) {
+
+      return {
+        ok: false,
+        motivo: "solo minúsculas"
+      };
+
+    }
+
+
+    if (
+      /[áéíóúÁÉÍÓÚñÑüÜ]/.test(
+        palabra
+      )
+    ) {
+
+      return {
+        ok: false,
+        motivo:
+          "sin tildes ni caracteres especiales"
+      };
+
+    }
+
+
+    if (
+      !PALABRAS_VALIDAS.includes(
+        palabra
+      )
+    ) {
+
+      return {
+        ok: false,
+        motivo:
+          "no está en la lista de palabras válidas"
+      };
+
+    }
+
+
+    return {
+      ok: true
+    };
+
+  }
+
+
+  /* =========================
+     MOSTRAR MENSAJE
+     ========================= */
+
+  function mostrarMensaje(
+    texto,
+    tipo
+  ) {
+
+    mensaje.textContent =
+      texto;
+
+    mensaje.className =
+      "mensaje" +
+      (
+        tipo === "exito"
+          ? " exito"
+          : ""
+      );
+
+  }
+
+
+  /* =========================
+     PALABRA RECHAZADA
+     ========================= */
+
+  function rechazar(
+    palabra,
+    motivo
+  ) {
+
+    mostrarMensaje(
+      '"' +
+      palabra +
+      '" rechazada — ' +
+      motivo,
+      "error"
+    );
+
+
+    form.classList.remove(
+      "temblar"
+    );
+
+    void form.offsetWidth;
+
+    form.classList.add(
+      "temblar"
+    );
+
+
+    const flotante =
+      document.createElement(
+        "div"
+      );
+
+
+    flotante.className =
+      "rechazo-flotante";
+
+
+    flotante.textContent =
+      palabra + " ✕";
+
+
+    document.body.appendChild(
+      flotante
+    );
+
+
+    flotante.addEventListener(
+      "animationend",
+      function() {
+
+        flotante.remove();
+
+      }
+    );
+
+  }
+
+
+  /* =========================
+     COLOCAR PALABRA
+     ========================= */
+
+  function colocarPalabra(
+    palabra
+  ) {
+
+    const ancho =
+      estimarAncho(
+        palabra
+      );
+
+
+    const anchoInterior =
+      interior.clientWidth;
+
+
+    /*
+      Si la palabra no entra
+      en la fila actual,
+      pasa a la siguiente.
+    */
+
+    if (
+      x + ancho >
+      anchoInterior - MARGEN
+    ) {
+
+      fila++;
+
+      x = MARGEN;
+
+    }
+
+
+    const abajo =
+      10 +
+      fila *
+      ALTURA_FILA;
+
+
+    /*
+      Comprobar si el frasco
+      está lleno.
+    */
+
+    if (
+      abajo >
+      LIMITE_ALTURA
+    ) {
+
+      mostrarMensaje(
+        "El frasco está lleno — vacíalo para seguir",
+        "error"
+      );
+
+      return false;
+
+    }
+
+
+    const izquierda =
+      x;
+
+
+    x +=
+      ancho + 8;
+
+
+    /* Rotación */
+
+    const rot =
+      (
+        Math.random() *
+        12 -
+        6
+      ).toFixed(1);
+
+
+    /* Color */
+
+    const color =
+      COLORES[
+        colorIndex %
+        COLORES.length
+      ];
+
+
+    colorIndex++;
+
+
+    /* Crear elemento */
+
+    const tag =
+      document.createElement(
+        "div"
+      );
+
+
+    tag.className =
+      "tag";
+
+
+    tag.textContent =
+      palabra;
+
+
+    tag.style.background =
+      color;
+
+
+    tag.style.left =
+      izquierda + "px";
+
+
+    tag.style.bottom =
+      abajo + "px";
+
+
+    tag.style.transform =
+      "translateY(-300px) rotate(0deg)";
+
+
+    interior.appendChild(
+      tag
+    );
+
+
+    /* Animación */
+
+    animarCaida(
+      tag,
+      rot
+    );
+
+
+    /* Contador general */
+
+    total++;
+
+    actualizarContador();
+
+
+    /* Contador de la palabra */
+
+    cantidades[palabra]++;
+
+
+    actualizarContadorPalabra(
+      palabra
+    );
+
+
+    /* Mensaje */
+
+    mostrarMensaje(
+      '"' +
+      palabra +
+      ' cayó al frasco',
+      "exito"
+    );
+
+
+    return true;
+
+  }
+
+
+  /* =========================
+     ENVIAR FORMULARIO
+     ========================= */
+
+  form.addEventListener(
+    "submit",
+    function(e) {
+
+      e.preventDefault();
+
+
+      const valor =
+        input.value.trim();
+
+
+      if (!valor) {
+
+        input.focus();
+
+        return;
+
+      }
+
+
+      const resultado =
+        validar(valor);
+
+
+      if (resultado.ok) {
+
+        const colocada =
+          colocarPalabra(
+            valor
+          );
+
+
+        if (colocada) {
+
+          input.value = "";
+
+        }
+
+      }
+
+      else {
+
+        rechazar(
+          valor,
+          resultado.motivo
+        );
+
+        input.value = "";
+
+      }
+
+
+      input.focus();
+
+    }
+  );
+
+
+  /* =========================
+     VACIAR FRASCO
+     ========================= */
+
+  btnVaciar.addEventListener(
+    "click",
+    function() {
+
+      interior.innerHTML = "";
+
+
+      fila = 0;
+
+      x = MARGEN;
+
+      total = 0;
+
+      colorIndex = 0;
+
+
+      /*
+        Reiniciar todos los contadores.
+      */
+
+      PALABRAS_VALIDAS.forEach(
+        function(palabra) {
+
+          cantidades[palabra] = 0;
+
+        }
+      );
+
+
+      actualizarContador();
+
+
+      crearLista();
+
+
+      mostrarMensaje(
+        "",
+        ""
+      );
+
+
+      input.focus();
+
+    }
+  );
+
+
+  /* =========================
+     INICIAR
+     ========================= */
+
+  crearLista();
+
+  actualizarContador();
+
+  input.focus();
+
+</script>
+
+</body>
+</html>
